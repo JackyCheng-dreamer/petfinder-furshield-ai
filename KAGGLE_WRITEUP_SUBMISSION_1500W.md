@@ -71,6 +71,6 @@ Even in the Conservative case, **`99.98%`** of trials stay net-positive after th
 
 ## 5. UX, Reproducibility & Limitations (20%)
 
-Judges can test fresh pet profiles, `"Random Fresh Rescue"`, `120–180d` tail sensitivity, local feature attributions, the `<furshield-care-bowl>` Shadow DOM embed, sandbox DuitNow/FPX/Card checkout, the live Anti-Bot stress-test lab, and MAU unit-economics sliders (`1k–250k MAU`) entirely in-browser (`< 2 ms` inference) with zero external CDNs.
+Judges can test fresh pet profiles, `"Random Fresh Rescue"`, `120–180d` tail sensitivity, local feature attributions, the `<furshield-care-bowl>` Shadow DOM embed, sandbox DuitNow/FPX/Card checkout, the live Anti-Bot stress-test lab, and MAU unit economics sliders (`1k–250k MAU`) entirely in-browser (`< 2 ms` inference) with zero external CDNs.
 
 **Key Limitations:** Adoption outcomes are historical Malaysian cross-sections (pre-2019), AIPW estimates are observational rather than randomized trials, visibility is a listing-presentation proxy (not live CTR), and anti-bot evaluation uses documented synthetic logs. Before production launch, shelters should pilot an A/B holdout on real DuitNow/FPX webhooks with KYC verification and periodic quarterly recalibration for non-metro states and injured rescues.
