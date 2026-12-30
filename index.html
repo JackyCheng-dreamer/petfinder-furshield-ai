@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
+  <title>FurShield Care-Bowl — Zero-Cost ML Fundraising &amp; Vet-Shield Allocator</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="sandbox-ribbon" role="note">
+    SANDBOX / SIMULATED CHECKOUT DEMO — NO REAL MONEY CHARGED · 100% CLIENT-SIDE BROWSER ML (&lt; 2 ms CPU, $0.00/1k MAU)
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-mark" href="#main-content">
+        <span class="logo-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M8.2 13.5c0 2.1 1.7 3.8 3.8 3.8s3.8-1.7 3.8-3.8H8.2z"/>
+            <path d="M12 7.5v3"/>
+            <path d="M10.5 9h3"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">FurShield Care-Bowl</span>
+          <span class="brand-sub" id="bundle-status-label">Zero-Cost Client-Side Shelter Care &amp; Vet-Shield Engine</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary sections">
+        <a class="nav-link" href="#playground-section">Rescue Playground</a>
+        <a class="nav-link" href="#widget-section">Embed Widget</a>
+        <a class="nav-link" href="#antibot-section">Anti-Bot Lab</a>
+        <a class="nav-link" href="#economics-section">Unit Economics &amp; OOF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell" id="main-content">
+    <section class="hero-banner" aria-labelledby="hero-heading">
+      <div>
+        <span class="hero-kicker">Open-Source Animal Welfare FinTech · Apache-2.0</span>
+        <h1 id="hero-heading">Turn Invisible Long-Stay Rescues into Funded Care-Bowls &amp; Verified Vet Vouchers</h1>
+        <p>
+          Popular puppies receive attention within days, while senior, injured, and zero-photo rescues quietly accumulate 100+ days of shelter care costs. FurShield runs calibrated float64 ML directly in the donor's browser to quantify Expected Care Days, expose Visibility-Need Gaps, unlock Brand 2x-Match CSR pools, and sponsor missing Vet-Shield treatments at zero server inference cost.
+        </p>
+        <div class="hero-badges">
+          <span class="stat-chip">Strict CSP: Zero External APIs/CDNs</span>
+          <span class="stat-chip">RescuerID-Grouped OOF (0 Leakage)</span>
+          <span class="stat-chip">Drop-In &lt;furshield-care-bowl&gt; Web Component</span>
+        </div>
+      </div>
+
+      <div class="hero-kpis" aria-label="System highlights">
+        <div class="hero-kpi-card">
+          <span class="hero-kpi-val" id="hero-latency-val">0.12 ms</span>
+          <span class="hero-kpi-lbl">Browser Float64 Inference CPU</span>
+        </div>
+        <div class="hero-kpi-card">
+          <span class="hero-kpi-val">$0.00</span>
+          <span class="hero-kpi-lbl">Static Hosting Cost / 1,000 MAU</span>
+        </div>
+        <div class="hero-kpi-card">
+          <span class="hero-kpi-val" id="hero-oof-rows">14,993</span>
+          <span class="hero-kpi-lbl">Malaysian Rescue Profiles Audited</span>
+        </div>
+        <div class="hero-kpi-card">
+          <span class="hero-kpi-val" id="hero-csr-pool">RM 2,400</span>
+          <span class="hero-kpi-lbl">Sandbox Brand 2x-Match Pool</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. LIVE FRESH-INPUT RESCUE PLAYGROUND -->
+    <section class="app-section" id="playground-section" aria-labelledby="playground-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="playground-heading">1. Live Fresh-Input Rescue Playground</h2>
+          <p class="section-subtitle">Test any preset Malaysian shelter profile, generate a random fresh rescue, or edit any attribute to recompute calibrated survival, underdog gap, and Vet-Shield counterfactuals instantaneously.</p>
+        </div>
+      </div>
+
+      <div class="playground-grid">
+        <!-- Input Form Card -->
+        <div class="card">
+          <div class="preset-toolbar">
+            <div class="field preset-select-wrap">
+              <label for="preset-pet-select">Sample Rescue Profile</label>
+              <select id="preset-pet-select" name="preset_pet"></select>
+            </div>
+            <button type="button" class="btn btn-secondary" id="random-rescue-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+              Random Fresh Rescue
+            </button>
+          </div>
+
+          <form id="rescue-playground-form" aria-labelledby="playground-heading" action="." method="post" novalidate>
+            <fieldset>
+              <legend>Identity &amp; Geography</legend>
+              <div class="field-grid-2">
+                <div class="field">
+                  <span class="field-label">Species</span>
+                  <div class="radio-pill-row">
+                    <label class="radio-option" for="species-dog">
+                      <input type="radio" id="species-dog" name="Type" value="1" checked>
+                      <span>Dog</span>
+                    </label>
+                    <label class="radio-option" for="species-cat">
+                      <input type="radio" id="species-cat" name="Type" value="2">
+                      <span>Cat</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="pet-name-input">Listing Display Name</label>
+                  <input type="text" id="pet-name-input" name="pet_name" value="Kopi" maxlength="60">
+                </div>
+
+                <div class="field">
+                  <label for="breed-select">Primary Breed</label>
+                  <select id="breed-select" name="Breed1"></select>
+                </div>
+
+                <div class="field">
+                  <label for="state-select">Malaysian State</label>
+                  <select id="state-select" name="State"></select>
+                </div>
+
+                <div class="field">
+                  <label for="age-input">Age (Months: 0–180)</label>
+                  <input type="number" id="age-input" name="Age" min="0" max="240" step="1" value="68">
+                </div>
+
+                <div class="field">
+                  <label for="quantity-input">Pets in Listing (Quantity)</label>
+                  <input type="number" id="quantity-input" name="Quantity" min="1" max="20" step="1" value="1">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Physical &amp; Veterinary Status</legend>
+              <div class="field-grid-3">
+                <div class="field">
+                  <label for="health-select">Health Condition</label>
+                  <select id="health-select" name="Health">
+                    <option value="1">1 · Healthy</option>
+                    <option value="2">2 · Minor Injury</option>
+                    <option value="3">3 · Serious Injury</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="maturity-select">Maturity Size</label>
+                  <select id="maturity-select" name="MaturitySize">
+                    <option value="1">1 · Small</option>
+                    <option value="2">2 · Medium</option>
+                    <option value="3">3 · Large</option>
+                    <option value="4">4 · Extra Large</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="fur-select">Fur Length</label>
+                  <select id="fur-select" name="FurLength">
+                    <option value="1">1 · Short</option>
+                    <option value="2">2 · Medium</option>
+                    <option value="3">3 · Long</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="vaccinated-select">Vaccinated</label>
+                  <select id="vaccinated-select" name="Vaccinated">
+                    <option value="1">1 · Yes</option>
+                    <option value="2">2 · No</option>
+                    <option value="3">3 · Not Sure</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="dewormed-select">Dewormed</label>
+                  <select id="dewormed-select" name="Dewormed">
+                    <option value="1">1 · Yes</option>
+                    <option value="2">2 · No</option>
+                    <option value="3">3 · Not Sure</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="sterilized-select">Sterilized</label>
+                  <select id="sterilized-select" name="Sterilized">
+                    <option value="1">1 · Yes</option>
+                    <option value="2">2 · No</option>
+                    <option value="3">3 · Not Sure</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Adoption Fee, Media &amp; Description</legend>
+              <div class="field-grid-3">
+                <div class="field">
+                  <label for="fee-input">Adoption Fee (RM)</label>
+                  <input type="number" id="fee-input" name="Fee" min="0" max="3000" step="5" value="0">
+                </div>
+
+                <div class="field">
+                  <label for="photo-input">Photo Count</label>
+                  <input type="number" id="photo-input" name="PhotoAmt" min="0" max="30" step="1" value="0">
+                </div>
+
+                <div class="field">
+                  <label for="video-input">Video Count</label>
+                  <input type="number" id="video-input" name="VideoAmt" min="0" max="10" step="1" value="0">
+                </div>
+              </div>
+
+              <div class="field" style="margin-block-start: 0.85rem;">
+                <label for="desc-input">Listing Narrative Description</label>
+                <span class="hint" id="desc-counter">122 chars · 18 words (auto-updates engineered NLP length features)</span>
+                <textarea id="desc-input" name="Description" aria-describedby="desc-counter" rows="3"></textarea>
+              </div>
+            </fieldset>
+
+            <details class="pawpularity-details" id="pawpularity-panel">
+              <summary>Optional: 12 Pawpularity Photo-Composition Signals (<span id="pawpularity-summary-score">Score: 31.0 / 100</span>)</summary>
+              <div class="toggle-grid" id="pawpularity-toggles-container"></div>
+            </details>
+          </form>
+        </div>
+
+        <!-- Live Model Output Card -->
+        <div class="card" aria-live="polite" aria-atomic="false">
+          <div class="telemetry-bar">
+            <span class="latency-pill" id="live-latency-badge">Inference: 0.09 ms</span>
+            <div class="tail-switch" role="group" aria-label="100+ day right-censored tail sensitivity">
+              <button type="button" class="tail-btn" data-tail="120" aria-pressed="false">120d Tail</button>
+              <button type="button" class="tail-btn" data-tail="135" aria-pressed="true">135d Tail</button>
+              <button type="button" class="tail-btn" data-tail="150" aria-pressed="false">150d Tail</button>
+              <button type="button" class="tail-btn" data-tail="180" aria-pressed="false">180d Tail</button>
+            </div>
+          </div>
+
+          <div class="pred-summary-grid">
+            <div class="metric-box">
+              <span class="metric-box-label">Expected Care Days E[D]</span>
+              <span class="metric-box-val" id="out-expected-days">94.2 d</span>
+              <span class="metric-box-sub" id="out-tail-note">At 135d right-censored tail</span>
+            </div>
+
+            <div class="metric-box">
+              <span class="metric-box-label">Projected Shelter Care Cost</span>
+              <span class="metric-box-val" id="out-care-cost-rm">RM 282.60</span>
+              <span class="metric-box-sub" id="out-care-cost-usd">USD $63.51 @ RM 3.00/day</span>
+            </div>
+
+            <div class="metric-box">
+              <span class="metric-box-label">Visibility-Need Gap G_i</span>
+              <span class="metric-box-val" id="out-gap-score">+0.52</span>
+              <span class="gap-badge" id="out-gap-badge" data-tier="Critical Underdog">Critical Underdog</span>
+              <div class="metric-box-sub" id="out-gap-ranks" style="margin-block-start: 0.25rem;">Need P86 vs Vis P34</div>
+            </div>
+          </div>
+
+          <div class="gauge-and-classes">
+            <div style="text-align: center;">
+              <svg width="170" height="106" viewBox="0 0 170 106" role="img" aria-labelledby="gauge-svg-title">
+                <title id="gauge-svg-title">Calibrated probability of remaining unadopted after 100 days</title>
+                <path d="M 18 90 A 67 67 0 0 1 152 90" fill="none" stroke="#e3e8e5" stroke-width="14" stroke-linecap="round"/>
+                <path id="gauge-arc-path" d="M 18 90 A 67 67 0 0 1 152 90" fill="none" stroke="#0f5132" stroke-width="14" stroke-linecap="round" stroke-dasharray="210.5" stroke-dashoffset="105"/>
+                <text x="85" y="74" text-anchor="middle" font-size="24" font-weight="800" fill="#18221d" id="gauge-pct-text">58.4%</text>
+                <text x="85" y="95" text-anchor="middle" font-size="11" font-weight="700" fill="#43524a">P(Unadopted &gt;= 100d)</text>
+              </svg>
+            </div>
+
+            <div class="class-bars" id="class-prob-bars" aria-label="5-class AdoptionSpeed probability distribution"></div>
+          </div>
+
+          <div class="attrib-block">
+            <h3>Top Local Feature Contributions (Deviation z &times; Centered Log-Odds)</h3>
+            <div class="attrib-list" id="attrib-bars-container"></div>
+          </div>
+
+          <div class="vet-shield-card" id="vet-shield-box">
+            <h3 id="vet-shield-heading">Counterfactual Vet-Shield Micro-Voucher Uplift</h3>
+            <p class="hint" id="vet-shield-desc" style="margin: 0 0 0.45rem;"></p>
+            <ul class="vet-voucher-list" id="vet-voucher-items"></ul>
+            <div class="vet-uplift-metrics" id="vet-uplift-stats"></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+              <button type="button" class="btn btn-amber" id="open-checkout-with-vet-btn">
+                Sponsor Care-Bowl + Vet-Shield (Sandbox)
+              </button>
+              <button type="button" class="btn btn-primary" id="open-checkout-care-only-btn">
+                Open Care-Bowl Checkout
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EMBEDDABLE CUSTOM ELEMENT LIVE PREVIEW -->
+    <section class="app-section" id="widget-section" aria-labelledby="widget-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="widget-heading">2. Drop-In &lt;furshield-care-bowl&gt; Web Component Preview</h2>
+          <p class="section-subtitle">Encapsulated Shadow DOM Custom Element synced live with the rescue above. Any partner shelter portal can embed this interactive card with a single ES module tag.</p>
+        </div>
+      </div>
+
+      <div class="card widget-showcase-grid">
+        <div>
+          <furshield-care-bowl
+            id="live-care-bowl-widget"
+            data-host-modal="true"
+            pet-name="Kopi"
+            species="Dog"
+            age-months="68"
+            expected-days="94.2"
+            p100d="0.58"
+            gap-score="0.52"
+            gap-tier="Critical Underdog"
+            care-rate-rm="3"
+            vet-voucher-rm="165"
+            vet-label="Vaccine/Deworm + Sterilization"
+            match-eligible="true">
+          </furshield-care-bowl>
+        </div>
+
+        <div>
+          <h3 style="margin-top: 0; color: var(--teal-primary);">1-Line Partner Listing Embed Snippet</h3>
+          <p class="section-subtitle">
+            Styles are isolated inside an open Shadow Root via shared <code>adoptedStyleSheets</code>, preventing CSS collisions on host listing pages while forwarding <code>furshield-sponsor</code> events to the Sandbox Escrow Modal.
+          </p>
+          <pre class="code-box" id="embed-snippet-code"></pre>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
+            <button type="button" class="btn btn-secondary" id="copy-snippet-btn">Copy Embed Snippet</button>
+            <button type="button" class="btn btn-primary" id="widget-launch-modal-btn">Test Sandbox Checkout Modal</button>
+            <span id="copy-status-msg" role="status" aria-live="polite" class="hint" style="font-weight: 700; color: var(--teal-primary);"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ANTI-BOT & ABUSE SAFEGUARD STRESS-TEST LAB -->
+    <section class="app-section" id="antibot-section" aria-labelledby="antibot-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="antibot-heading">3. Anti-Bot, Card-Testing &amp; CSR Match-Drain Stress-Test Lab</h2>
+          <p class="section-subtitle">Fundraising portals attract stolen-card velocity bots and match-pool sybils. Run realistic traffic bursts through our 4-layer guard: Token-Bucket Limiter (HTTP 429) + Dwell Guard + Standardized Logistic Fraud Scorer + Per-Pet/Shelter CSR Caps.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="lab-toolbar">
+          <button type="button" class="btn btn-primary" id="sim-normal-burst-btn">Normal Donor Burst (10 tx)</button>
+          <button type="button" class="btn btn-amber" id="sim-bot-attack-btn">Card-Testing Bot Attack (25 tx)</button>
+          <button type="button" class="btn btn-secondary" id="sim-match-drain-btn">Brand-Match Drain Attempt (12 tx)</button>
+          <button type="button" class="btn btn-secondary" id="sim-reset-btn">Reset Lab</button>
+        </div>
+
+        <div class="kpi-row-4" aria-live="polite">
+          <div class="metric-box">
+            <span class="metric-box-label">Approved Legitimate</span>
+            <span class="metric-box-val" id="lab-approved-count">0</span>
+            <span class="metric-box-sub" id="lab-match-protected">RM 0 CSR match ring-fenced</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-box-label">HTTP 429 Rate-Limited</span>
+            <span class="metric-box-val" id="lab-429-count">0</span>
+            <span class="metric-box-sub">Token-bucket IP burst guard</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-box-label">Blocked Fraud / Bot</span>
+            <span class="metric-box-val" id="lab-fraud-count">0</span>
+            <span class="metric-box-sub" id="lab-model-auc">Model ROC-AUC: 0.992</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-box-label">Live Guard Precision / Recall</span>
+            <span class="metric-box-val" id="lab-prec-recall">100% / 100%</span>
+            <span class="metric-box-sub" id="lab-total-tx-sub">0 simulated transactions</span>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="antibot-table-caption" class="table-wrapper">
+          <table class="data-table" id="antibot-log-table" style="--label-2: 'Channel &amp; Amount'; --label-3: 'Velocity &amp; Dwell'; --label-4: 'Fraud Risk'; --label-5: 'Decision'; --label-6: 'Guard Reason';">
+            <caption id="antibot-table-caption">Live Safeguard Transaction Audit Stream (Most Recent First)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tx ID &amp; Scenario</th>
+                <th scope="col">Channel &amp; Amount</th>
+                <th scope="col">Velocity &amp; Dwell</th>
+                <th scope="col">Fraud Risk</th>
+                <th scope="col">Decision</th>
+                <th scope="col">Guard Reason</th>
+              </tr>
+            </thead>
+            <tbody id="antibot-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE UNIT ECONOMICS & OOF VALIDATION PANEL -->
+    <section class="app-section" id="economics-section" aria-labelledby="economics-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="economics-heading">4. Interactive Unit Economics &amp; Out-of-Fold Validation Audit</h2>
+          <p class="section-subtitle">Compare $0.00/1k MAU static browser inference against serverless escrow ledger overhead, alongside 5-fold RescuerID-grouped out-of-fold benchmarks.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="econ-grid">
+          <div>
+            <div class="field" style="margin-block-end: 1rem;">
+              <label for="mau-slider">Monthly Active Pet Listing Visitors: <strong id="mau-display-val">50,000 MAU</strong></label>
+              <input type="range" id="mau-slider" min="1000" max="250000" step="1000" value="50000" style="accent-color: var(--teal-primary); min-block-size: 36px;">
+              <span class="hint">Drag from 1,000 to 250,000 MAU to stress-test platform sustainability.</span>
+            </div>
+
+            <fieldset style="margin-block-end: 0;">
+              <legend>Conversion &amp; CSR Match Scenario</legend>
+              <div class="radio-pill-row">
+                <label class="radio-option" for="scen-cons">
+                  <input type="radio" id="scen-cons" name="econ_scenario" value="conservative">
+                  <span>Conservative</span>
+                </label>
+                <label class="radio-option" for="scen-base">
+                  <input type="radio" id="scen-base" name="econ_scenario" value="base" checked>
+                  <span>Base Case</span>
+                </label>
+                <label class="radio-option" for="scen-opt">
+                  <input type="radio" id="scen-opt" name="econ_scenario" value="optimistic">
+                  <span>Optimistic</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="kpi-row-4" style="grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-end: 0;">
+            <div class="metric-box">
+              <span class="metric-box-label">Gross Shelter + CSR Raised / Mo</span>
+              <span class="metric-box-val" id="econ-gross-rm">RM 29,160</span>
+              <span class="metric-box-sub" id="econ-gross-usd">USD $6,553 / month</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-box-label">Net Disbursed to Shelters &amp; Vets</span>
+              <span class="metric-box-val" id="econ-net-rm">RM 28,765</span>
+              <span class="metric-box-sub" id="econ-net-days">9,588 shelter care-days funded</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-box-label">Static Client-Side ML Hosting</span>
+              <span class="metric-box-val">$0.00 / mo</span>
+              <span class="metric-box-sub">$0.00 per 1k MAU (GitHub/CF Pages)</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-box-label">Optional Serverless Escrow Ledger</span>
+              <span class="metric-box-val" id="econ-ledger-usd">$21.00 / mo</span>
+              <span class="metric-box-sub" id="econ-overhead-pct">$0.42/1k MAU (0.32% infra ratio)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tables-two-col">
+          <div tabindex="0" role="region" aria-labelledby="oof-baseline-caption" class="table-wrapper">
+            <table class="data-table" style="--label-2: 'Log-Loss'; --label-3: 'ROC-AUC'; --label-4: 'PR-AUC'; --label-5: 'Brier'; --label-6: 'ECE';">
+              <caption id="oof-baseline-caption">5-Fold RescuerID-Grouped OOF Benchmarks (Leakage = 0)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model Architecture</th>
+                  <th scope="col">Log-Loss</th>
+                  <th scope="col">ROC-AUC</th>
+                  <th scope="col">PR-AUC</th>
+                  <th scope="col">Brier</th>
+                  <th scope="col">ECE</th>
+                </tr>
+              </thead>
+              <tbody id="oof-baselines-tbody"></tbody>
+            </table>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="oof-subgroup-caption" class="table-wrapper">
+            <table class="data-table" style="--label-2: 'Sample N'; --label-3: 'Observed &gt;=100d'; --label-4: 'Predicted &gt;=100d'; --label-5: 'ROC-AUC';">
+              <caption id="oof-subgroup-caption">Subgroup Calibration &amp; Fairness Audit</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rescue Subgroup</th>
+                  <th scope="col">Sample N</th>
+                  <th scope="col">Observed &gt;=100d</th>
+                  <th scope="col">Predicted &gt;=100d</th>
+                  <th scope="col">ROC-AUC</th>
+                </tr>
+              </thead>
+              <tbody id="oof-subgroups-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NATIVE SANDBOX CHECKOUT MODAL <dialog> (Modern Web Guidance: no redundant role/aria-modal) -->
+  <dialog id="checkout-dialog" closedby="any" aria-labelledby="checkout-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <span class="dialog-sandbox-tag">SANDBOX / SIMULATED CHECKOUT — NO REAL MONEY CHARGED</span>
+        <h1 id="checkout-dialog-title">Sponsor Care-Bowl &amp; Vet-Shield Escrow</h1>
+      </div>
+      <button type="button" class="dialog-close-btn" id="dialog-close-x" aria-label="Close sandbox checkout modal">&times;</button>
+    </div>
+
+    <div class="dialog-body">
+      <form id="sandbox-checkout-form" action="." method="dialog" novalidate>
+        <div class="field" style="margin-block-end: 0.9rem;">
+          <label for="modal-days-slider">
+            Daily Care-Bowl Sponsorship: <strong id="modal-days-label">14 Days (RM 42)</strong>
+          </label>
+          <input type="range" id="modal-days-slider" name="care_days" min="1" max="60" step="1" value="14" style="accent-color: var(--teal-primary);">
+          <span class="hint" id="modal-pet-summary">Target Rescue: Kopi · RM 3.00/day ring-fenced shelter ration</span>
+        </div>
+
+        <div class="field-grid-2" style="margin-block-end: 0.9rem;">
+          <label class="check-option" for="modal-vet-check" style="min-block-size: 52px;">
+            <input type="checkbox" id="modal-vet-check" name="include_vet">
+            <span id="modal-vet-text">Include Vet-Shield Voucher (RM 165)</span>
+          </label>
+
+          <label class="check-option" for="modal-match-check" style="min-block-size: 52px;">
+            <input type="checkbox" id="modal-match-check" name="apply_brand_match" checked>
+            <span id="modal-match-text">Apply Brand 2x-Match (Underdog Unlocked, Cap RM 90)</span>
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Malaysian Sandbox Payment Rail</legend>
+          <div class="radio-pill-row">
+            <label class="radio-option" for="pay-duitnow">
+              <input type="radio" id="pay-duitnow" name="payment_rail" value="DuitNow QR (Sandbox)" checked>
+              <span>DuitNow QR</span>
+            </label>
+            <label class="radio-option" for="pay-fpx">
+              <input type="radio" id="pay-fpx" name="payment_rail" value="FPX Malaysian Bank Transfer (Sandbox)">
+              <span>FPX Bank Transfer</span>
+            </label>
+            <label class="radio-option" for="pay-card">
+              <input type="radio" id="pay-card" name="payment_rail" value="Card Visa/Mastercard (Sandbox)">
+              <span>Card (Sandbox)</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="field-grid-2" style="margin-block-end: 0.85rem;">
+          <div class="field">
+            <label for="donor-name-input">Donor Display Name <span aria-hidden="true">*</span></label>
+            <span class="hint" id="donor-name-hint">2–60 characters for pledge receipt</span>
+            <input
+              type="text"
+              id="donor-name-input"
+              name="donor_name"
+              required
+              minlength="2"
+              maxlength="60"
+              autocomplete="name"
+              value="Aisha Rahman"
+              aria-describedby="donor-name-hint"
+              data-error="donor-name-error">
+            <div id="donor-name-error" class="error-msg">
+              <span role="img" aria-label="Error">[!]</span> Please enter a donor name (at least 2 characters).
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="donor-email-input">Receipt Email (Sandbox) <span aria-hidden="true">*</span></label>
+            <span class="hint" id="donor-email-hint">Format: donor@example.org (local browser receipt only)</span>
+            <input
+              type="email"
+              id="donor-email-input"
+              name="donor_email"
+              required
+              autocomplete="email"
+              value="donor.sandbox@example.org"
+              aria-describedby="donor-email-hint"
+              data-error="donor-email-error">
+            <div id="donor-email-error" class="error-msg">
+              <span role="img" aria-label="Error">[!]</span> Enter a valid email address in the format donor@example.org.
+            </div>
+          </div>
+        </div>
+
+        <!-- Who Pays -> Escrow -> Verified Shelter/Vet Visualization -->
+        <div class="escrow-flow" aria-label="Fund flow from donor and brand pool through milestone escrow to shelter and clinic">
+          <div class="flow-step">
+            <span class="flow-step-title">1. Who Pays (Inflow)</span>
+            <span class="flow-step-amt" id="flow-inflow-amt">RM 84.00</span>
+            <span class="flow-step-note" id="flow-inflow-break">Donor RM 42 + Brand CSR RM 42</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-step-title">2. Milestone Escrow</span>
+            <span class="flow-step-amt" id="flow-escrow-amt">RM 84.00</span>
+            <span class="flow-step-note">Ring-fenced ledger · Auto-reallocates on early adoption</span>
+          </div>
+          <div class="flow-step">
+            <span class="flow-step-title">3. Verified Disbursement</span>
+            <span class="flow-step-amt" id="flow-outflow-amt">RM 84.00</span>
+            <span class="flow-step-note" id="flow-outflow-break">Shelter Care RM 84 · Panel Vet RM 0</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.65rem;">
+          <button type="button" class="btn btn-secondary" id="dialog-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="dialog-confirm-btn">Simulate Sandbox Pledge (RM 42)</button>
+        </div>
+      </form>
+
+      <div class="receipt-panel" id="pledge-receipt-panel" hidden>
+        <h2 style="font-size: 1rem; margin: 0 0 0.35rem; color: var(--teal-primary);">Simulated Sandbox Pledge Confirmed (RM 0 Charged)</h2>
+        <p class="hint" id="receipt-summary-line" style="margin: 0 0 0.65rem;"></p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+          <button type="button" class="btn btn-primary" id="download-receipt-btn">Download JSON Pledge Receipt</button>
+          <button type="button" class="btn btn-secondary" id="receipt-done-btn">Done</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    FurShield Care-Bowl · Open-Source Apache-2.0 Digital Fundraising System · Zero External Dependencies · Built for Malaysian Animal Shelters &amp; Independent Rescuers
+  </footer>
+
+  <script type="module" src="./widget.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
