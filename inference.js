@@ -23,6 +23,23 @@ export function clip(val, lo, hi) {
   return Math.min(hi, Math.max(lo, val));
 }
 
+export function safeNum(val, fallback) {
+  const n = Number(val);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function isFiniteNumericInput(val) {
+  if (typeof val === 'number') return Number.isFinite(val);
+  if (typeof val === 'string') return val.trim() !== '' && Number.isFinite(Number(val));
+  return false;
+}
+
+function coalesceNum(primary, secondary, fallback) {
+  if (isFiniteNumericInput(primary)) return safeNum(primary, fallback);
+  if (isFiniteNumericInput(secondary)) return safeNum(secondary, fallback);
+  return fallback;
+}
+
 export function logit(p) {
   const pc = clip(p, 1e-6, 1.0 - 1e-6);
   return Math.log(pc / (1.0 - pc));
@@ -51,15 +68,17 @@ export function softmax(logits) {
  */
 export function pctRankFromGrid(val, grid) {
   if (!Array.isArray(grid) || grid.length === 0) return 50.0;
-  if (val <= grid[0]) return 0.0;
-  if (val >= grid[grid.length - 1]) return 100.0;
+  const v = safeNum(val, NaN);
+  if (!Number.isFinite(v)) return 50.0;
+  if (v <= grid[0]) return 0.0;
+  if (v >= grid[grid.length - 1]) return 100.0;
   const scale = 100.0 / (grid.length - 1);
   for (let k = 1; k < grid.length; k += 1) {
-    if (val <= grid[k]) {
+    if (v <= grid[k]) {
       const lo = grid[k - 1];
       const hi = grid[k];
       if (hi <= lo) return k * scale;
-      const frac = (val - lo) / (hi - lo);
+      const frac = (v - lo) / (hi - lo);
       return ((k - 1) + frac) * scale;
     }
   }
@@ -133,8 +152,9 @@ const HUMAN_FEATURE_LABELS = {
  * or a raw UI / sample_pet profile object, matching Python extract_features() 1:1.
  */
 export function resolveFeature(bundle, featuresObj, featName) {
+  const fallbackMean = safeNum(bundle?.feature_stats?.[featName]?.mean, 0.0);
   if (!featuresObj || typeof featuresObj !== 'object') {
-    return Number(bundle?.feature_stats?.[featName]?.mean ?? 0);
+    return fallbackMean;
   }
 
   if (Object.hasOwn(featuresObj, featName)) {
@@ -150,30 +170,31 @@ export function resolveFeature(bundle, featuresObj, featName) {
   const rawDesc = String(featuresObj.Description ?? featuresObj.description_excerpt ?? '').trim();
   const descLow = rawDesc.toLowerCase();
 
-  const typeVal = Number(featuresObj.Type ?? featuresObj.type ?? (featuresObj.is_cat ? 2 : 1));
+  const inferredType = safeNum(featuresObj.is_cat, 0) >= 0.5 ? 2 : 1;
+  const typeVal = coalesceNum(featuresObj.Type, featuresObj.type, inferredType);
   const isCat = typeVal === 2 ? 1.0 : 0.0;
-  const age = clip(Number(featuresObj.Age ?? featuresObj.age_months ?? 12), 0.0, 240.0);
+  const age = clip(coalesceNum(featuresObj.Age, featuresObj.age_months, 12.0), 0.0, 240.0);
   const logAge = Math.log1p(age);
 
-  const b1 = Number(featuresObj.Breed1 ?? featuresObj.breed1 ?? (isCat ? 266 : 307));
-  const b2 = Number(featuresObj.Breed2 ?? featuresObj.breed2 ?? 0);
-  const c1 = Number(featuresObj.Color1 ?? featuresObj.color1 ?? 1);
-  const c2 = Number(featuresObj.Color2 ?? featuresObj.color2 ?? 0);
-  const c3 = Number(featuresObj.Color3 ?? featuresObj.color3 ?? 0);
-  const gnd = Number(featuresObj.Gender ?? featuresObj.gender ?? 1);
-  const matSize = clip(Number(featuresObj.MaturitySize ?? featuresObj.maturity_size ?? 2), 1.0, 4.0);
-  const furLen = clip(Number(featuresObj.FurLength ?? featuresObj.fur_length ?? 1), 1.0, 3.0);
+  const b1 = coalesceNum(featuresObj.Breed1, featuresObj.breed1, isCat ? 266 : 307);
+  const b2 = coalesceNum(featuresObj.Breed2, featuresObj.breed2, 0);
+  const c1 = coalesceNum(featuresObj.Color1, featuresObj.color1, 1);
+  const c2 = coalesceNum(featuresObj.Color2, featuresObj.color2, 0);
+  const c3 = coalesceNum(featuresObj.Color3, featuresObj.color3, 0);
+  const gnd = coalesceNum(featuresObj.Gender, featuresObj.gender, 1);
+  const matSize = clip(coalesceNum(featuresObj.MaturitySize, featuresObj.maturity_size, 2.0), 1.0, 4.0);
+  const furLen = clip(coalesceNum(featuresObj.FurLength, featuresObj.fur_length, 1.0), 1.0, 3.0);
 
-  const vax = Number(featuresObj.Vaccinated ?? featuresObj.vaccinated ?? 2);
-  const dew = Number(featuresObj.Dewormed ?? featuresObj.dewormed ?? 2);
-  const ste = Number(featuresObj.Sterilized ?? featuresObj.sterilized ?? 2);
-  const hlt = Number(featuresObj.Health ?? featuresObj.health ?? 1);
+  const vax = coalesceNum(featuresObj.Vaccinated, featuresObj.vaccinated, 2);
+  const dew = coalesceNum(featuresObj.Dewormed, featuresObj.dewormed, 2);
+  const ste = coalesceNum(featuresObj.Sterilized, featuresObj.sterilized, 2);
+  const hlt = coalesceNum(featuresObj.Health, featuresObj.health, 1);
 
-  const fee = clip(Number(featuresObj.Fee ?? featuresObj.fee_rm ?? 0), 0.0, 5000.0);
-  const qty = clip(Number(featuresObj.Quantity ?? featuresObj.quantity ?? 1), 1.0, 50.0);
-  const photo = clip(Number(featuresObj.PhotoAmt ?? featuresObj.photo_amt ?? 0), 0.0, 30.0);
-  const video = clip(Number(featuresObj.VideoAmt ?? featuresObj.video_amt ?? 0), 0.0, 20.0);
-  const state = Number(featuresObj.State ?? featuresObj.state_id ?? 41326);
+  const fee = clip(coalesceNum(featuresObj.Fee, featuresObj.fee_rm, 0.0), 0.0, 5000.0);
+  const qty = clip(coalesceNum(featuresObj.Quantity, featuresObj.quantity, 1.0), 1.0, 50.0);
+  const photo = clip(coalesceNum(featuresObj.PhotoAmt, featuresObj.photo_amt, 0.0), 0.0, 30.0);
+  const video = clip(coalesceNum(featuresObj.VideoAmt, featuresObj.video_amt, 0.0), 0.0, 20.0);
+  const state = coalesceNum(featuresObj.State, featuresObj.state_id, 41326);
 
   const vaxYes = vax === 1 ? 1.0 : 0.0;
   const dewYes = dew === 1 ? 1.0 : 0.0;
@@ -245,30 +266,38 @@ export function resolveFeature(bundle, featuresObj, featName) {
       const snake = featName.toLowerCase().replace(/\s+/g, '_');
       for (const k of Object.keys(featuresObj)) {
         if (k.toLowerCase().replace(/\s+/g, '_') === snake) {
-          const val = Number(featuresObj[k]);
-          if (Number.isFinite(val)) return val;
+          if (typeof featuresObj[k] === 'boolean') return featuresObj[k] ? 1.0 : 0.0;
+          if (isFiniteNumericInput(featuresObj[k])) return safeNum(featuresObj[k], fallbackMean);
         }
       }
-      return Number(bundle?.feature_stats?.[featName]?.mean ?? 0.0);
+      return fallbackMean;
     }
   }
 }
 
 export function extractFeatureVector(bundle, featuresObj, targetFeatures) {
+  const featFallback = (f, idx = -1) => {
+    if (idx >= 0 && bundle?.visibility_model && targetFeatures === bundle.visibility_model.features) {
+      return safeNum(bundle.visibility_model.mean?.[idx] ?? bundle?.feature_stats?.[f]?.mean, 0.0);
+    }
+    return safeNum(bundle?.feature_stats?.[f]?.mean, 0.0);
+  };
+
   if (Array.isArray(featuresObj)) {
     if (featuresObj.length === targetFeatures.length) {
-      return featuresObj.map((v) => Number(v));
+      return featuresObj.map((v, i) => (isFiniteNumericInput(v) ? safeNum(v, 0.0) : featFallback(targetFeatures[i], i)));
     }
     const master = bundle?.features || [];
     if (featuresObj.length === master.length) {
-      return targetFeatures.map((f) => {
+      return targetFeatures.map((f, i) => {
         const idx = master.indexOf(f);
-        return idx >= 0 ? Number(featuresObj[idx]) : Number(bundle?.feature_stats?.[f]?.mean ?? 0.0);
+        const fb = featFallback(f, i);
+        return idx >= 0 && isFiniteNumericInput(featuresObj[idx]) ? safeNum(featuresObj[idx], fb) : fb;
       });
     }
   }
-  if (featuresObj && Array.isArray(featuresObj.features) && targetFeatures === bundle.features) {
-    return featuresObj.features.map((v) => Number(v));
+  if (featuresObj && Array.isArray(featuresObj.features) && targetFeatures === bundle?.features) {
+    return featuresObj.features.map((v, i) => (isFiniteNumericInput(v) ? safeNum(v, 0.0) : featFallback(targetFeatures[i], i)));
   }
   if (
     featuresObj &&
@@ -276,12 +305,12 @@ export function extractFeatureVector(bundle, featuresObj, targetFeatures) {
     bundle?.visibility_model &&
     targetFeatures === bundle.visibility_model.features
   ) {
-    return featuresObj.visibility_features.map((v) => Number(v));
+    return featuresObj.visibility_features.map((v, i) => (isFiniteNumericInput(v) ? safeNum(v, 0.0) : featFallback(targetFeatures[i], i)));
   }
 
   const out = new Array(targetFeatures.length);
   for (let i = 0; i < targetFeatures.length; i += 1) {
-    out[i] = resolveFeature(bundle, featuresObj, targetFeatures[i]);
+    out[i] = safeNum(resolveFeature(bundle, featuresObj, targetFeatures[i]), featFallback(targetFeatures[i], i));
   }
   return out;
 }
@@ -422,11 +451,13 @@ export function predictPet(bundle, featuresObj, options = {}) {
   // 4. Expected Care Days E[D] across default & sensitivity right-censored tails
   const { defaultVec, sensMap } = parseTailVectors(bundle);
   const defaultTailScalar = defaultVec[4];
-  const activeTailScalar = options.tailDays !== undefined ? Number(options.tailDays) : defaultTailScalar;
+  const activeTailScalar = options.tailDays !== undefined
+    ? Math.max(1.0, safeNum(options.tailDays, defaultTailScalar))
+    : defaultTailScalar;
   const activeVec = sensMap[Math.round(activeTailScalar)] || [...defaultVec.slice(0, 4), activeTailScalar];
 
-  const careRateRm = Number(bundle.care_cost_rm_per_day ?? 3.0);
-  const fxRmPerUsd = Number(bundle.fx_rm_per_usd ?? 4.40);
+  const careRateRm = Math.max(0.0, safeNum(bundle.care_cost_rm_per_day, 3.0));
+  const fxRmPerUsd = Math.max(1e-9, safeNum(bundle.fx_rm_per_usd, 4.40));
 
   let defaultExpDays = 0.0;
   let activeExpDays = 0.0;
@@ -455,7 +486,7 @@ export function predictPet(bundle, featuresObj, options = {}) {
   const vm = bundle.visibility_model || {};
   const visFeatures = vm.features || featureList;
   const xVisRaw = options.visibilityFeatures
-    ? options.visibilityFeatures.map(Number)
+    ? options.visibilityFeatures.map((v, i) => safeNum(v, safeNum(vm.mean?.[i], 0.0)))
     : extractFeatureVector(bundle, featuresObj, visFeatures);
   const xVis = scaleFeatureVector(xVisRaw, visFeatures, vm, bundle);
   let visDot = Number(vm.intercept ?? 0.0);
@@ -553,16 +584,17 @@ export function predictPet(bundle, featuresObj, options = {}) {
  */
 export function computeVetShieldOffer(bundle, featuresObj, pred = null) {
   const activePred = pred || predictPet(bundle, featuresObj);
-  const vs = bundle.vet_shield_uplift || {};
-  const haircut = Number(vs.planning_haircut ?? 0.50);
+  const vs = bundle?.vet_shield_uplift || {};
+  const haircut = clip(safeNum(vs.planning_haircut, 0.50), 0.0, 1.0);
   const prices = vs.prices_rm || {};
-  const fx = Number(bundle.fx_rm_per_usd ?? 4.40);
-  const careRate = Number(bundle.care_cost_rm_per_day ?? 3.0);
+  const fx = Math.max(1e-9, safeNum(bundle?.fx_rm_per_usd, 4.40));
+  const careRate = Math.max(0.0, safeNum(bundle?.care_cost_rm_per_day, 3.0));
 
   const vaxYes = resolveFeature(bundle, featuresObj, 'vax_yes');
   const dewYes = resolveFeature(bundle, featuresObj, 'deworm_yes');
   const steYes = resolveFeature(bundle, featuresObj, 'sterilized_yes');
   const ageMonths = resolveFeature(bundle, featuresObj, 'age_months');
+  const isAdult24m = ageMonths >= 24.0;
 
   const needsVac = vaxYes < 0.5;
   const needsDew = dewYes < 0.5;
@@ -572,37 +604,52 @@ export function computeVetShieldOffer(bundle, featuresObj, pred = null) {
   let totalVoucherRm = 0.0;
   let conservativeProbDrop = 0.0;
 
-  const vacPlanDelta = vs.planning_vaccinated_delta_prob !== undefined
-    ? Math.max(0.0, -Number(vs.planning_vaccinated_delta_prob))
-    : Math.max(0.0, -Number(vs.vaccinated_delta_prob ?? -0.05) * haircut);
+  const rawVacPlanDelta = vs.planning_vaccinated_delta_prob !== undefined
+    ? Math.max(0.0, -safeNum(vs.planning_vaccinated_delta_prob, 0.0))
+    : Math.max(0.0, -safeNum(vs.vaccinated_delta_prob, -0.0342) * haircut);
+  // Gate planning_vaccinated_delta_prob strictly to adults >=24m matching the adult >=24m AIPW cohort
+  const vacPlanDelta = isAdult24m ? rawVacPlanDelta : 0.0;
   const dewPlanDelta = vs.planning_dewormed_delta_prob !== undefined
-    ? Math.max(0.0, -Number(vs.planning_dewormed_delta_prob))
-    : Math.max(0.0, -Number(vs.dewormed_delta_prob ?? -0.04) * haircut);
+    ? Math.max(0.0, -safeNum(vs.planning_dewormed_delta_prob, 0.0))
+    : 0.0;
   const stePlanDelta = vs.planning_sterilized_delta_prob !== undefined
-    ? Math.max(0.0, -Number(vs.planning_sterilized_delta_prob))
+    ? Math.max(0.0, -safeNum(vs.planning_sterilized_delta_prob, 0.0))
     : 0.0;
 
   if (needsVac || needsDew) {
-    const bundlePrice = Number(prices.deworm_vax_bundle ?? prices.vaccine_deworm ?? 45.0);
-    const label = (needsVac && needsDew)
-      ? 'Deworm + Core Vaccine Bundle Voucher'
-      : needsVac
-        ? 'Core Vaccination Clinic Voucher'
-        : 'Deworming Clinic Voucher';
+    const bundlePrice = Math.max(0.0, safeNum(prices.deworm_vax_bundle ?? prices.vaccine_deworm, 45.0));
+    let label;
+    let rationale;
+    if (needsVac && needsDew) {
+      label = 'Deworm + Core Vaccine Bundle Voucher';
+      rationale = isAdult24m
+        ? '50%-haircut adult >=24m AIPW observational adoption speedup (0.0 pp claimed for deworming)'
+        : 'Adult >=24m observational estimate; 0.0 pp assumed for <24m';
+    } else if (needsVac) {
+      label = 'Core Vaccination Clinic Voucher (Combined Deworm/Vax Pack)';
+      rationale = isAdult24m
+        ? '50%-haircut adult >=24m AIPW observational adoption speedup'
+        : 'Adult >=24m observational estimate; 0.0 pp assumed for <24m';
+    } else {
+      label = 'Deworming Clinic Voucher (Combined Deworm/Vax Pack)';
+      rationale = isAdult24m
+        ? 'RM 45 covers combined clinic deworm/vax pack; 0.0 pp conservative speedup claimed for deworming alone'
+        : 'RM 45 covers combined clinic deworm/vax pack; 0.0 pp conservative speedup claimed for deworming alone (Adult >=24m observational estimate; 0.0 pp assumed for <24m)';
+    }
     const itemDrop = (needsVac ? vacPlanDelta : 0.0) + (needsDew ? dewPlanDelta : 0.0);
     items.push({
       code: 'deworm_vax_bundle',
       label,
       price_rm: bundlePrice,
       conservative_prob_drop: itemDrop,
-      rationale: '50%-haircut AIPW observational adoption speedup'
+      rationale
     });
     totalVoucherRm += bundlePrice;
     conservativeProbDrop += itemDrop;
   }
 
   if (needsSte) {
-    const stePrice = Number(prices.sterilization_voucher ?? prices.sterilization ?? 120.0);
+    const stePrice = Math.max(0.0, safeNum(prices.sterilization_voucher ?? prices.sterilization, 120.0));
     items.push({
       code: 'sterilization_voucher',
       label: 'Spay / Neuter Sterilization Voucher',
@@ -616,13 +663,27 @@ export function computeVetShieldOffer(bundle, featuresObj, pred = null) {
 
   const cappedDrop = Math.min(Math.max(0.0, activePred.p_100d - 0.03), conservativeProbDrop);
   const projectedP100d = Math.max(0.03, activePred.p_100d - cappedDrop);
-  const nonTailAvgDays = 0.08 * 0.5 + 0.26 * 4.0 + 0.37 * 19.0 + 0.29 * 60.0;
+
+  const { defaultVec } = parseTailVectors(bundle);
+  const nonTailProbs = Array.isArray(activePred.class_probs) ? activePred.class_probs.slice(0, 4) : [];
+  const nonTailSum = nonTailProbs.reduce((acc, p) => acc + Math.max(0.0, safeNum(p, 0.0)), 0.0);
+  let nonTailAvgDays = 26.38;
+  if (nonTailProbs.length === 4 && nonTailSum > 1e-12) {
+    nonTailAvgDays = 0.0;
+    for (let k = 0; k < 4; k += 1) {
+      nonTailAvgDays += (Math.max(0.0, safeNum(nonTailProbs[k], 0.0)) / nonTailSum) * safeNum(defaultVec[k], 0.0);
+    }
+  }
+
   const expectedDaysSaved = Math.max(0.0, cappedDrop * (activePred.tail_days - nonTailAvgDays));
   const careCostSavedRm = expectedDaysSaved * careRate;
 
   return {
     eligible: items.length > 0,
     items,
+    age_months: ageMonths,
+    adult_24m_cohort: isAdult24m,
+    non_tail_avg_days: nonTailAvgDays,
     planning_haircut: haircut,
     total_voucher_rm: totalVoucherRm,
     total_voucher_usd: totalVoucherRm / fx,
@@ -637,40 +698,80 @@ export function computeVetShieldOffer(bundle, featuresObj, pred = null) {
 }
 
 /**
- * Standardized Logistic Anti-Bot & Donation Abuse Velocity Scorer
+ * Standardized Logistic Anti-Bot & Donation Abuse Velocity Scorer (Fail-Closed on Non-Finite Input)
  */
 export function scoreAntibot(bundle, tx) {
-  const ab = bundle.antibot_model;
+  const ab = bundle?.antibot_model || {};
   const feats = ab.features || [];
-  let abDot = Number(ab.intercept ?? 0.0);
+  const threshold = safeNum(ab.threshold, 0.5);
+  const failClosed = () => ({
+    logit: 100.0,
+    antibot_prob: 1.0,
+    risk_prob: 1.0,
+    threshold,
+    is_bot: true,
+    invalid_input: true,
+    feature_z: new Array(feats.length).fill(0.0)
+  });
+
+  if (!tx || typeof tx !== 'object') {
+    return failClosed();
+  }
+  if (Array.isArray(tx) && tx.length < feats.length) {
+    return failClosed();
+  }
+  if (!Array.isArray(tx)) {
+    if (Object.keys(tx).length === 0) {
+      return failClosed();
+    }
+    for (const metaKey of ['tx_count_1m', 'amount_rm', 'timestamp_sec', 'dwell_seconds']) {
+      if (metaKey in tx && !isFiniteNumericInput(tx[metaKey])) {
+        return failClosed();
+      }
+    }
+  }
+
+  let abDot = safeNum(ab.intercept, 0.0);
   const zVec = new Array(feats.length);
 
   for (let i = 0; i < feats.length; i += 1) {
     const f = feats[i];
-    const rawVal = Array.isArray(tx)
-      ? Number(tx[i])
-      : Number(tx?.[f] ?? ab.mean?.[i] ?? 0.0);
-    const meanVal = Number(ab.mean[i]);
-    const stdVal = Math.max(Number(ab.std[i]), 1e-9);
+    let rawVal;
+    if (Array.isArray(tx)) {
+      if (!isFiniteNumericInput(tx[i])) return failClosed();
+      rawVal = safeNum(tx[i], 0.0);
+    } else if (f in tx) {
+      if (!isFiniteNumericInput(tx[f])) return failClosed();
+      rawVal = safeNum(tx[f], 0.0);
+    } else {
+      rawVal = safeNum(ab.mean?.[i], 0.0);
+    }
+
+    const meanVal = safeNum(ab.mean?.[i], 0.0);
+    const stdVal = Math.max(safeNum(ab.std?.[i], 1.0), 1e-9);
     const z = (rawVal - meanVal) / stdVal;
+    if (!Number.isFinite(z)) return failClosed();
     zVec[i] = z;
-    abDot += Number(ab.coef[i]) * z;
+    abDot += safeNum(ab.coef?.[i], 0.0) * z;
   }
 
+  if (!Number.isFinite(abDot)) return failClosed();
   const prob = sigmoid(abDot);
-  const threshold = Number(ab.threshold ?? 0.5);
+  if (!Number.isFinite(prob)) return failClosed();
+
   return {
     logit: abDot,
     antibot_prob: prob,
     risk_prob: prob,
     threshold,
     is_bot: prob >= threshold,
+    invalid_input: false,
     feature_z: zVec
   };
 }
 
 /**
- * Stateful 4-Layer Client/Edge Donation Abuse Guard
+ * Stateful 4-Layer Client/Edge Donation Abuse Guard (Zero State Poisoning on Invalid Inputs)
  */
 export function createAbuseGuard(bundle) {
   const buckets = new Map();
@@ -686,21 +787,58 @@ export function createAbuseGuard(bundle) {
       shelterMatchUsed.clear();
     },
     evaluate(tx) {
-      const fp = tx.fingerprint || 'fp_anon';
-      const nowSec = Number(tx.timestamp_sec ?? 0);
-      let bucket = buckets.get(fp);
-      if (!bucket) {
-        bucket = { tokens: 5.0, lastSec: nowSec };
-        buckets.set(fp, bucket);
+      if (!tx || typeof tx !== 'object' || Array.isArray(tx)) {
+        return {
+          status: 'BLOCKED_FRAUD',
+          approved: false,
+          match_granted_rm: 0,
+          risk_prob: 1.0,
+          invalid_input: true,
+          reason: 'Malformed transaction payload rejected (fail-closed)'
+        };
       }
-      const elapsed = Math.max(0, nowSec - bucket.lastSec);
-      bucket.tokens = Math.min(5.0, bucket.tokens + elapsed * 0.55);
-      bucket.lastSec = nowSec;
+
+      for (const reqField of ['tx_count_1m', 'amount_rm', 'timestamp_sec', 'dwell_seconds']) {
+        if (reqField in tx && !isFiniteNumericInput(tx[reqField])) {
+          return {
+            status: 'BLOCKED_FRAUD',
+            approved: false,
+            match_granted_rm: 0,
+            risk_prob: 1.0,
+            invalid_input: true,
+            reason: `Non-finite ${reqField} rejected before rate-bucket state mutation`
+          };
+        }
+      }
 
       const score = scoreAntibot(bundle, tx);
+      if (score.invalid_input) {
+        return {
+          status: 'BLOCKED_FRAUD',
+          approved: false,
+          match_granted_rm: 0,
+          risk_prob: 1.0,
+          invalid_input: true,
+          reason: 'Non-finite fraud feature rejected before rate-bucket state mutation'
+        };
+      }
+
+      const fp = String(tx.fingerprint || 'fp_anon');
+      const safeTs = safeNum(tx.timestamp_sec, 0);
+      const txCount1m = safeNum(tx.tx_count_1m, 1);
+      const dwellSec = safeNum(tx.dwell_seconds, 20);
+
+      let bucket = buckets.get(fp);
+      if (!bucket) {
+        bucket = { tokens: 5.0, lastSec: safeTs };
+        buckets.set(fp, bucket);
+      }
+      const elapsed = Math.max(0, safeTs - bucket.lastSec);
+      bucket.tokens = Math.min(5.0, bucket.tokens + elapsed * 0.55);
+      bucket.lastSec = Math.max(bucket.lastSec, safeTs);
 
       // Layer 1: Token-bucket IP/Fingerprint rate limiter
-      if (bucket.tokens < 1.0 || Number(tx.tx_count_1m ?? 1) >= 6) {
+      if (bucket.tokens < 1.0 || txCount1m >= 6) {
         return {
           status: 'HTTP 429 RATE_LIMITED',
           approved: false,
@@ -712,7 +850,7 @@ export function createAbuseGuard(bundle) {
       bucket.tokens -= 1.0;
 
       // Layer 2 & 3: Minimum human session dwell + Logistic velocity scorer
-      if (score.is_bot || Number(tx.dwell_seconds ?? 20) < 2.0) {
+      if (score.is_bot || dwellSec < 2.0) {
         return {
           status: 'BLOCKED_FRAUD',
           approved: false,
@@ -734,7 +872,7 @@ export function createAbuseGuard(bundle) {
         const usedShelter = shelterMatchUsed.get(shelterId) || 0;
         const availPet = Math.max(0, PET_MATCH_CAP_RM - usedPet);
         const availShelter = Math.max(0, SHELTER_MATCH_CAP_RM - usedShelter);
-        const requested = Number(tx.amount_rm ?? 0);
+        const requested = Math.max(0, safeNum(tx.amount_rm, 0));
         matchGranted = Math.min(requested, availPet, availShelter);
         petMatchUsed.set(petId, usedPet + matchGranted);
         shelterMatchUsed.set(shelterId, usedShelter + matchGranted);
@@ -768,53 +906,70 @@ export function createAbuseGuard(bundle) {
  * Interactive Unit Economics Calculator scaling 10,000-Trial Monte Carlo per-1k-MAU stats
  */
 export function computeUnitEconomics(bundle, mau, scenarioKey = 'base') {
-  const ue = bundle.unit_economics || {};
-  const fx = Number(ue.fx_rm_per_usd ?? bundle.fx_rm_per_usd ?? 4.40);
-  const careRateRm = Number(ue.care_cost_rm_per_day ?? bundle.care_cost_rm_per_day ?? 3.0);
-  const basis = Number(ue.mau_basis ?? 1000);
-  const mult = mau / basis;
+  const ue = bundle?.unit_economics || {};
+  const safeMau = Math.max(0, safeNum(mau, 0));
+  const fx = Math.max(1e-9, safeNum(ue.fx_rm_per_usd ?? bundle?.fx_rm_per_usd, 4.40));
+  const careRateRm = Math.max(1e-9, safeNum(ue.care_cost_rm_per_day ?? bundle?.care_cost_rm_per_day, 3.0));
+  const rawBasis = safeNum(ue.mau_basis, 1000);
+  const basis = rawBasis > 0 ? rawBasis : 1000;
+  const mult = safeMau / basis;
   const tier = ue[scenarioKey] || ue.base || {};
 
   let grossRm = 0;
+  let grossRmP10 = 0;
+  let grossRmP90 = 0;
   let netRm = 0;
   let netRmP10 = 0;
   let netRmP90 = 0;
   let donors = 0;
 
   if (tier.gross_rm_median !== undefined) {
-    grossRm = Number(tier.gross_rm_median) * mult;
-    netRm = Number(tier.net_rm_median) * mult;
-    netRmP10 = Number(tier.net_rm_p10 ?? tier.net_rm_median * 0.65) * mult;
-    netRmP90 = Number(tier.net_rm_p90 ?? tier.net_rm_median * 1.40) * mult;
-    donors = Number(tier.donors_median ?? 25) * mult;
+    const gMed = Math.max(0, safeNum(tier.gross_rm_median, 0));
+    const nMed = Math.max(0, safeNum(tier.net_rm_median, 0));
+    grossRm = gMed * mult;
+    grossRmP10 = Math.max(0, safeNum(tier.gross_rm_p10, gMed * 0.65)) * mult;
+    grossRmP90 = Math.max(0, safeNum(tier.gross_rm_p90, gMed * 1.40)) * mult;
+    netRm = nMed * mult;
+    netRmP10 = Math.max(0, safeNum(tier.net_rm_p10, nMed * 0.65)) * mult;
+    netRmP90 = Math.max(0, safeNum(tier.net_rm_p90, nMed * 1.40)) * mult;
+    donors = Math.max(0, safeNum(tier.donors_median, 25)) * mult;
   } else {
-    const conv = Number(tier.donor_conversion_rate ?? 0.025);
-    const avgRm = Number(tier.avg_pledge_rm ?? 29.2);
-    const matchLift = 1 + Number(tier.brand_match_share ?? 0.45);
-    donors = mau * conv;
+    const conv = Math.max(0, safeNum(tier.donor_conversion_rate, 0.025));
+    const avgRm = Math.max(0, safeNum(tier.avg_pledge_rm, 29.2));
+    const matchLift = 1 + Math.max(0, safeNum(tier.brand_match_share, 0.45));
+    donors = safeMau * conv;
     grossRm = donors * avgRm * matchLift;
-    netRm = grossRm - donors * avgRm * 0.0275;
+    grossRmP10 = grossRm * 0.68;
+    grossRmP90 = grossRm * 1.38;
+    netRm = Math.max(0, grossRm - donors * avgRm * 0.0275);
     netRmP10 = netRm * 0.68;
     netRmP90 = netRm * 1.38;
   }
 
-  const staticHostingUsd = (mau / 1000) * Number(ue.hosting_static_usd_per_1k ?? 0.0);
-  const ledgerHostingUsd = (mau / 1000) * Number(ue.hosting_ledger_usd_per_1k ?? 0.42);
-  const cloudGpuRefUsd = (mau / 1000) * Number(ue.cloud_gpu_reference_usd_per_1k ?? 28.0);
+  const staticRatePer1k = Math.max(0, safeNum(ue.hosting_static_usd_per_1k, 0.0));
+  const ledgerRatePer1k = Math.max(0, safeNum(ue.hosting_ledger_usd_per_1k, 0.42));
+  const gpuRatePer1k = Math.max(0, safeNum(ue.cloud_gpu_reference_usd_per_1k, 28.0));
+
+  const staticHostingUsd = (safeMau / 1000) * staticRatePer1k;
+  const ledgerHostingUsd = (safeMau / 1000) * ledgerRatePer1k;
+  const cloudGpuRefUsd = (safeMau / 1000) * gpuRatePer1k;
   const netAfterLedgerRm = Math.max(0, netRm - ledgerHostingUsd * fx);
   const grossUsd = grossRm / fx;
   const netUsd = netAfterLedgerRm / fx;
 
   return {
-    mau,
+    mau: safeMau,
     scenario: scenarioKey,
     donors,
     gross_rm: grossRm,
+    gross_rm_p10: grossRmP10,
+    gross_rm_p90: grossRmP90,
     gross_usd: grossUsd,
     net_rm: netAfterLedgerRm,
     net_rm_p10: netRmP10,
     net_rm_p90: netRmP90,
     net_usd: netUsd,
+    hosting_ledger_usd_per_1k: ledgerRatePer1k,
     static_hosting_usd: staticHostingUsd,
     ledger_hosting_usd: ledgerHostingUsd,
     cloud_gpu_ref_usd: cloudGpuRefUsd,

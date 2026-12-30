@@ -27,11 +27,26 @@ const CLASS_LABELS = [
 
 let activeBundle = FALLBACK_MODEL_BUNDLE;
 let activeTailDays = 135;
+let activePetMeta = {
+  Gender: 1,
+  Breed2: 0,
+  Color1: 1,
+  Color2: 0,
+  Color3: 0
+};
 let latestPrediction = null;
 let latestVetOffer = null;
 let latestPetInput = null;
 let latestReceiptObj = null;
 let csrPoolRemainingRm = 2400;
+
+function escapeHtmlAttr(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
 let abuseGuard = createAbuseGuard(activeBundle);
 let simClockSec = 1000;
@@ -316,6 +331,14 @@ function applyPetToForm(pet) {
   document.getElementById('species-dog').checked = species === 1;
   document.getElementById('species-cat').checked = species === 2;
 
+  activePetMeta = {
+    Gender: Number(pet.Gender ?? pet.gender ?? 1),
+    Breed2: Number(pet.Breed2 ?? pet.breed2 ?? 0),
+    Color1: Number(pet.Color1 ?? pet.color1 ?? 1),
+    Color2: Number(pet.Color2 ?? pet.color2 ?? 0),
+    Color3: Number(pet.Color3 ?? pet.color3 ?? 0)
+  };
+
   const shortName = (pet.alias || pet.name || 'Kopi').split('—')[0].trim();
   document.getElementById('pet-name-input').value = shortName;
 
@@ -406,7 +429,11 @@ function readFormPetObject() {
     name: nameStr,
     Type: species,
     Breed1: Number(document.getElementById('breed-select').value || (species === 1 ? 307 : 266)),
-    Breed2: 0,
+    Breed2: Number(activePetMeta.Breed2 ?? 0),
+    Gender: Number(activePetMeta.Gender ?? 1),
+    Color1: Number(activePetMeta.Color1 ?? 1),
+    Color2: Number(activePetMeta.Color2 ?? 0),
+    Color3: Number(activePetMeta.Color3 ?? 0),
     State: Number(document.getElementById('state-select').value || 41326),
     Age: Math.max(0, Number(document.getElementById('age-input').value || 0)),
     Quantity: Math.max(1, Number(document.getElementById('quantity-input').value || 1)),
@@ -539,8 +566,11 @@ function refreshPlaygroundInference() {
   vetList.textContent = '';
   if (vetOffer.eligible) {
     vetBox.classList.remove('is-complete');
+    const cohortNote = vetOffer.adult_24m_cohort
+      ? 'adult >=24m AIPW cohort active'
+      : 'Adult >=24m observational estimate; 0.0 pp assumed for <24m';
     vetDesc.textContent =
-      `Doubly-Robust AIPW audit (${(vetOffer.planning_haircut * 100).toFixed(0)}% planning haircut; spay/neuter speedup clamped to 0.0 against shelter wait-time reverse causality):`;
+      `Doubly-Robust AIPW audit (${(vetOffer.planning_haircut * 100).toFixed(0)}% planning haircut; ${cohortNote}; spay/neuter speedup clamped to 0.0 against shelter wait-time reverse causality):`;
     for (const it of vetOffer.items) {
       const li = document.createElement('li');
       li.textContent = `${it.label} — RM ${it.price_rm.toFixed(0)} (${it.rationale})`;
@@ -587,14 +617,34 @@ function syncCustomElementWidget(pet, pred, vetOffer) {
 
   const snippet =
     `<script type="module" src="./widget.js"></script>\n` +
-    `<furshield-care-bowl pet-name="${pet.name.replace(/"/g, '&quot;')}" ` +
-    `species="${speciesLabel}" age-months="${pet.Age}" ` +
+    `<furshield-care-bowl pet-name="${escapeHtmlAttr(pet.name)}" ` +
+    `species="${escapeHtmlAttr(speciesLabel)}" age-months="${escapeHtmlAttr(pet.Age)}" ` +
     `expected-days="${pred.expected_care_days.toFixed(1)}" ` +
     `p100d="${pred.p_100d.toFixed(2)}" gap-score="${pred.visibility_need_gap.toFixed(1)}" ` +
-    `gap-tier="${pred.gap_tier}" care-rate-rm="${rateRm}" ` +
-    `vet-voucher-rm="${vetOffer.total_voucher_rm}" match-eligible="${pred.brand_match_unlocked}"></furshield-care-bowl>`;
+    `gap-tier="${escapeHtmlAttr(pred.gap_tier)}" care-rate-rm="${escapeHtmlAttr(rateRm)}" ` +
+    `vet-voucher-rm="${escapeHtmlAttr(vetOffer.total_voucher_rm)}" match-eligible="${pred.brand_match_unlocked}"></furshield-care-bowl>`;
 
   document.getElementById('embed-snippet-code').textContent = snippet;
+}
+
+function syncModalMatchControl(preserveChecked = false) {
+  const matchCheck = document.getElementById('modal-match-check');
+  const matchText = document.getElementById('modal-match-text');
+  if (!latestPrediction?.brand_match_unlocked) {
+    matchCheck.checked = false;
+    matchCheck.disabled = true;
+    matchText.textContent = 'Brand 2x-Match Locked (Reserved for Underdog Gap >= +15 pp)';
+  } else if (csrPoolRemainingRm <= 0) {
+    matchCheck.checked = false;
+    matchCheck.disabled = true;
+    matchText.textContent = 'Brand 2x-Match Pool Exhausted (RM 0 remaining in sandbox pool)';
+  } else {
+    matchCheck.disabled = false;
+    if (!preserveChecked) matchCheck.checked = true;
+    const effectiveCap = Math.min(90, csrPoolRemainingRm);
+    matchText.textContent =
+      `Apply Brand 2x-Match (${latestPrediction.gap_tier}, Cap RM ${effectiveCap.toFixed(0)} · Pool RM ${csrPoolRemainingRm.toFixed(0)})`;
+  }
 }
 
 function openSandboxCheckoutModal({ days = 14, includeVet = false } = {}) {
@@ -602,6 +652,7 @@ function openSandboxCheckoutModal({ days = 14, includeVet = false } = {}) {
   if (!dialog || !latestPrediction || !latestPetInput) return;
 
   document.getElementById('pledge-receipt-panel').hidden = true;
+  document.getElementById('dialog-confirm-btn').disabled = false;
   document.getElementById('modal-days-slider').value = String(days);
 
   const vetCheck = document.getElementById('modal-vet-check');
@@ -616,19 +667,7 @@ function openSandboxCheckoutModal({ days = 14, includeVet = false } = {}) {
     document.getElementById('modal-vet-text').textContent = 'Vet-Shield Already Complete (RM 0)';
   }
 
-  const matchCheck = document.getElementById('modal-match-check');
-  if (latestPrediction.brand_match_unlocked && csrPoolRemainingRm > 0) {
-    matchCheck.disabled = false;
-    matchCheck.checked = true;
-    document.getElementById('modal-match-text').textContent =
-      `Apply Brand 2x-Match (${latestPrediction.gap_tier}, Cap RM 90 · Pool RM ${csrPoolRemainingRm.toFixed(0)})`;
-  } else {
-    matchCheck.checked = false;
-    matchCheck.disabled = true;
-    document.getElementById('modal-match-text').textContent =
-      'Brand 2x-Match Locked (Reserved for Underdog Gap >= +15 pp)';
-  }
-
+  syncModalMatchControl(false);
   updateCheckoutEscrowMath();
   if (!dialog.open) {
     dialog.showModal();
@@ -645,8 +684,10 @@ function computeModalAmounts() {
   const donorRm = careRm + vetRm;
 
   const matchEnabled = document.getElementById('modal-match-check').checked &&
-    latestPrediction?.brand_match_unlocked;
+    latestPrediction?.brand_match_unlocked && csrPoolRemainingRm > 0;
   const matchRm = matchEnabled ? Math.min(donorRm, 90, csrPoolRemainingRm) : 0;
+  const matchToCareRm = Math.min(careRm, matchRm);
+  const matchToVetRm = Math.max(0, matchRm - matchToCareRm);
   const totalRm = donorRm + matchRm;
 
   return {
@@ -657,10 +698,12 @@ function computeModalAmounts() {
     donorRm,
     donorUsd: donorRm / fx,
     matchRm,
+    matchToCareRm,
+    matchToVetRm,
     totalRm,
     totalUsd: totalRm / fx,
-    shelterCareDisbursementRm: careRm + matchRm,
-    panelVetDisbursementRm: vetRm
+    shelterCareDisbursementRm: careRm + matchToCareRm,
+    panelVetDisbursementRm: vetRm + matchToVetRm
   };
 }
 
@@ -683,8 +726,11 @@ function updateCheckoutEscrowMath() {
   document.getElementById('flow-outflow-break').textContent =
     `Shelter Care RM ${m.shelterCareDisbursementRm.toFixed(0)} · Panel Vet RM ${m.panelVetDisbursementRm.toFixed(0)}`;
 
-  document.getElementById('dialog-confirm-btn').textContent =
-    `Simulate Sandbox Pledge · RM ${m.donorRm.toFixed(0)} (RM 0 Charged)`;
+  const confirmBtn = document.getElementById('dialog-confirm-btn');
+  if (!confirmBtn.disabled) {
+    confirmBtn.textContent =
+      `Simulate Sandbox Pledge · RM ${m.donorRm.toFixed(0)} (RM 0 Charged)`;
+  }
 }
 
 async function sha256Hex(message) {
@@ -705,6 +751,9 @@ async function sha256Hex(message) {
 
 async function handleSandboxCheckoutSubmit(event) {
   event.preventDefault();
+  const confirmBtn = document.getElementById('dialog-confirm-btn');
+  if (confirmBtn.disabled) return;
+
   const form = event.currentTarget;
   if (!form.checkValidity()) {
     const firstInvalid = form.querySelector(':invalid');
@@ -755,6 +804,8 @@ async function handleSandboxCheckoutSubmit(event) {
       care_days_sponsored: m.days,
       donor_pledge_rm: m.donorRm,
       brand_2x_match_rm: m.matchRm,
+      brand_match_to_care_rm: m.matchToCareRm,
+      brand_match_to_vet_rm: m.matchToVetRm,
       total_escrow_rm: m.totalRm,
       total_escrow_usd: Number(m.totalUsd.toFixed(2)),
       shelter_ration_allocation_rm: m.shelterCareDisbursementRm,
@@ -763,6 +814,11 @@ async function handleSandboxCheckoutSubmit(event) {
     },
     verification_sha256: digest
   };
+
+  syncModalMatchControl(true);
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = 'Sandbox Pledge Recorded — Adjust Inputs to Simulate Another';
+  updateCheckoutEscrowMath();
 
   document.getElementById('receipt-summary-line').textContent =
     `Receipt ${latestReceiptObj.pledge_id} · ${rail} · Donor RM ${m.donorRm} + CSR Match RM ${m.matchRm} = RM ${m.totalRm} ring-fenced for ${latestPetInput.name}.`;
@@ -980,13 +1036,14 @@ function refreshUnitEconomics() {
 
   document.getElementById('econ-gross-rm').textContent = `RM ${Math.round(res.gross_rm).toLocaleString()}`;
   document.getElementById('econ-gross-usd').textContent =
-    `USD $${Math.round(res.gross_usd).toLocaleString()} / mo (P10–P90: RM ${Math.round(res.net_rm_p10).toLocaleString()}–${Math.round(res.net_rm_p90).toLocaleString()})`;
+    `USD $${Math.round(res.gross_usd).toLocaleString()} / mo (P10–P90: RM ${Math.round(res.gross_rm_p10).toLocaleString()}–${Math.round(res.gross_rm_p90).toLocaleString()})`;
   document.getElementById('econ-net-rm').textContent = `RM ${Math.round(res.net_rm).toLocaleString()}`;
   document.getElementById('econ-net-days').textContent =
     `${Math.round(res.care_days_funded).toLocaleString()} Care-Bowl days funded / mo`;
   document.getElementById('econ-ledger-usd').textContent = `$${res.ledger_hosting_usd.toFixed(2)} / mo`;
+  const ledgerRatePer1k = Number(activeBundle.unit_economics?.hosting_ledger_usd_per_1k ?? res.hosting_ledger_usd_per_1k ?? 0.42);
   document.getElementById('econ-overhead-pct').textContent =
-    `$0.42/1k MAU (${res.infra_overhead_pct.toFixed(2)}% infra ratio vs $${Math.round(res.cloud_gpu_ref_usd)} Cloud GPU)`;
+    `$${ledgerRatePer1k.toFixed(2)}/1k MAU (${res.infra_overhead_pct.toFixed(2)}% infra ratio vs $${Math.round(res.cloud_gpu_ref_usd).toLocaleString()} Cloud GPU)`;
 }
 
 function populateOofTables() {
@@ -1081,12 +1138,17 @@ function bindEvents() {
 
   for (const radioId of ['species-dog', 'species-cat']) {
     document.getElementById(radioId).addEventListener('change', () => {
+      activePetMeta.Breed2 = 0;
       const sp = document.getElementById('species-cat').checked ? 2 : 1;
       const breeds = normalizeBreedCatalog(activeBundle, sp);
       populateSelectOptions(document.getElementById('breed-select'), breeds, sp === 1 ? 307 : 266);
       refreshPlaygroundInference();
     });
   }
+
+  document.getElementById('breed-select').addEventListener('change', () => {
+    activePetMeta.Breed2 = 0;
+  });
 
   const form = document.getElementById('rescue-playground-form');
   form.addEventListener('input', (e) => {
@@ -1145,13 +1207,22 @@ function bindEvents() {
   });
 
   const dialog = document.getElementById('checkout-dialog');
+  const checkoutForm = document.getElementById('sandbox-checkout-form');
+  const rearmCheckoutConfirm = () => {
+    document.getElementById('dialog-confirm-btn').disabled = false;
+    updateCheckoutEscrowMath();
+  };
   document.getElementById('dialog-close-x').addEventListener('click', () => dialog.close());
   document.getElementById('dialog-cancel-btn').addEventListener('click', () => dialog.close());
   document.getElementById('receipt-done-btn').addEventListener('click', () => dialog.close());
-  document.getElementById('modal-days-slider').addEventListener('input', updateCheckoutEscrowMath);
-  document.getElementById('modal-vet-check').addEventListener('change', updateCheckoutEscrowMath);
-  document.getElementById('modal-match-check').addEventListener('change', updateCheckoutEscrowMath);
-  document.getElementById('sandbox-checkout-form').addEventListener('submit', handleSandboxCheckoutSubmit);
+  document.getElementById('modal-days-slider').addEventListener('input', rearmCheckoutConfirm);
+  document.getElementById('modal-vet-check').addEventListener('change', rearmCheckoutConfirm);
+  document.getElementById('modal-match-check').addEventListener('change', rearmCheckoutConfirm);
+  checkoutForm.querySelectorAll('input[name="payment_rail"], #donor-name-input, #donor-email-input').forEach((el) => {
+    el.addEventListener('input', rearmCheckoutConfirm);
+    el.addEventListener('change', rearmCheckoutConfirm);
+  });
+  checkoutForm.addEventListener('submit', handleSandboxCheckoutSubmit);
   document.getElementById('download-receipt-btn').addEventListener('click', downloadLatestReceiptJson);
 
   document.getElementById('sim-normal-burst-btn').addEventListener('click', () => runStressBatch('normal'));

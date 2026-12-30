@@ -19,7 +19,8 @@
    - Interactive client-side token-bucket rate limiter (`HTTP 429`), dwell-time guard, per-pet/per-shelter CSR match caps, and standardized logistic fraud scorer (`antibot_model`).
 
 5. **Strict Privacy & Security Posture**
-   - Enforces strict Content-Security-Policy (`default-src 'self'; connect-src 'self'`).
+   - Enforces strict `<meta http-equiv="Content-Security-Policy">` (`default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`).
+   - Recommended companion HTTP response headers when served behind a configurable CDN/origin: `Content-Security-Policy: frame-ancestors 'none';` and `X-Frame-Options: DENY` (omitted from `<meta>` because browsers ignore `frame-ancestors` in HTML `<meta>` elements per the CSP Level 3 spec).
    - Zero external CDNs, zero external fonts, zero paid inference APIs, and `$0.00 / 1k MAU` static hosting footprint.
 
 ## Local Preview
@@ -36,7 +37,7 @@ Serve `webapp/` with any static file server (for example `python3 -m http.server
   age-months="68"
   expected-days="94.2"
   p100d="0.61"
-  gap-score="0.44"
+  gap-score="44.0"
   gap-tier="Critical Underdog"
   care-rate-rm="3"
   vet-voucher-rm="165"

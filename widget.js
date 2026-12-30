@@ -289,6 +289,15 @@ const WIDGET_CSS = `
 }
 `;
 
+function parseAttrNum(el, attrName, fallback) {
+  const attr = el.getAttribute(attrName);
+  if (attr !== null && attr.trim() !== '') {
+    const n = Number(attr);
+    if (Number.isFinite(n)) return n;
+  }
+  return fallback;
+}
+
 let sharedSheet = null;
 if (typeof CSSStyleSheet !== 'undefined' && 'replaceSync' in CSSStyleSheet.prototype) {
   sharedSheet = new CSSStyleSheet();
@@ -325,7 +334,7 @@ WIDGET_TEMPLATE.innerHTML = `
       </div>
       <div class="metric-cell">
         <span class="metric-label">Underdog Gap</span>
-        <span class="metric-val" id="w-gap-val">+0.42</span>
+        <span class="metric-val" id="w-gap-val">+42.0 pp</span>
       </div>
     </div>
 
@@ -478,7 +487,8 @@ export class FurShieldCareBowl extends HTMLElement {
   }
 
   set selectedDays(days) {
-    this.#selectedDays = Math.max(1, Number(days) || 14);
+    const n = Number(days);
+    this.#selectedDays = Number.isFinite(n) && n >= 1 ? Math.round(n) : 14;
     if (this.isConnected) this.#updateView();
   }
 
@@ -492,15 +502,20 @@ export class FurShieldCareBowl extends HTMLElement {
   }
 
   #currentPledgeSummary() {
-    const rate = Math.max(1, Number(this.getAttribute('care-rate-rm')) || 3);
-    const vetRm = Math.max(0, Number(this.getAttribute('vet-voucher-rm')) || 0);
+    const rawRate = parseAttrNum(this, 'care-rate-rm', 3);
+    const rate = rawRate > 0 ? rawRate : 3;
+    const vetRm = Math.max(0, parseAttrNum(this, 'vet-voucher-rm', 0));
     const matchEligible = this.getAttribute('match-eligible') !== 'false';
-    const matchCap = Math.max(0, Number(this.getAttribute('match-cap-rm')) || 90);
+    const matchCap = Math.max(0, parseAttrNum(this, 'match-cap-rm', 90));
 
     const careRm = this.#selectedDays * rate;
     const activeVetRm = (this.#includeVet && vetRm > 0) ? vetRm : 0;
     const donorRm = careRm + activeVetRm;
     const matchRm = matchEligible ? Math.min(donorRm, matchCap) : 0;
+    const matchToCareRm = Math.min(careRm, matchRm);
+    const matchToVetRm = Math.max(0, matchRm - matchToCareRm);
+    const shelterCareDisbursementRm = careRm + matchToCareRm;
+    const panelVetDisbursementRm = activeVetRm + matchToVetRm;
 
     return {
       petName: this.petName,
@@ -512,7 +527,12 @@ export class FurShieldCareBowl extends HTMLElement {
       vetRm: activeVetRm,
       donorRm,
       matchEligible,
+      matchCapRm: matchCap,
       matchRm,
+      matchToCareRm,
+      matchToVetRm,
+      shelterCareDisbursementRm,
+      panelVetDisbursementRm,
       totalImpactRm: donorRm + matchRm
     };
   }
@@ -520,13 +540,15 @@ export class FurShieldCareBowl extends HTMLElement {
   #updateView() {
     const petName = this.petName;
     const species = this.getAttribute('species') || 'Dog';
-    const ageMonths = Number(this.getAttribute('age-months') ?? 24);
-    const expDays = Math.max(1, Number(this.getAttribute('expected-days')) || 78.0);
-    const p100d = Number(this.getAttribute('p100d') ?? 0.42);
-    const gapScore = Number(this.getAttribute('gap-score') ?? 0.31);
+    const ageMonths = Math.max(0, Math.round(parseAttrNum(this, 'age-months', 24)));
+    const rawExp = parseAttrNum(this, 'expected-days', 78.0);
+    const expDays = rawExp >= 1 ? rawExp : 78.0;
+    const p100d = Math.min(1, Math.max(0, parseAttrNum(this, 'p100d', 0.42)));
+    const gapScore = Math.min(100, Math.max(-100, parseAttrNum(this, 'gap-score', 31.0)));
     const gapTier = this.getAttribute('gap-tier') || 'Critical Underdog';
-    const rate = Math.max(1, Number(this.getAttribute('care-rate-rm')) || 3);
-    const vetRm = Math.max(0, Number(this.getAttribute('vet-voucher-rm')) || 0);
+    const rawRate = parseAttrNum(this, 'care-rate-rm', 3);
+    const rate = rawRate > 0 ? rawRate : 3;
+    const vetRm = Math.max(0, parseAttrNum(this, 'vet-voucher-rm', 0));
     const vetLabel = this.getAttribute('vet-label') || 'Vet-Shield Micro-Voucher';
 
     this.#refs.petTitle.textContent = `${petName} (${species}, ${ageMonths}m)`;
@@ -562,7 +584,7 @@ export class FurShieldCareBowl extends HTMLElement {
     const summary = this.#currentPledgeSummary();
     const effectiveDaysCovered = Math.min(
       expDays,
-      (summary.careRm + (summary.matchEligible ? Math.min(summary.careRm, summary.matchRm) : 0)) / rate
+      summary.shelterCareDisbursementRm / rate
     );
     const pct = Math.min(100, Math.round((effectiveDaysCovered / expDays) * 100));
     this.#refs.coverageText.textContent =
@@ -570,7 +592,7 @@ export class FurShieldCareBowl extends HTMLElement {
     this.#refs.coveragePct.textContent = `${pct}%`;
     this.#refs.barFill.style.inlineSize = `${Math.max(6, pct)}%`;
 
-    if (summary.matchEligible) {
+    if (summary.matchEligible && summary.matchRm > 0) {
       this.#refs.matchBanner.hidden = false;
       this.#refs.matchText.textContent =
         `Brand 2x-Match Unlocked: RM ${summary.donorRm} -> RM ${summary.totalImpactRm} total impact!`;
